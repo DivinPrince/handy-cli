@@ -9,10 +9,14 @@ Local speech-to-text aligned with [Handy](https://github.com/cjpais/Handy): shar
 - List, download, and verify models against the same sources Handy uses.
 - Transcribe WAV audio with **whisper.cpp** (GGML models) or **ONNX** via [transcribe-rs](https://crates.io/crates/transcribe-rs) (streaming/Parakeet-class models), matching Handy’s stack where applicable.
 
+## Platforms
+
+The project is **Rust-only** and builds on **Windows, macOS, and Linux** (and other targets Rust/your toolchain support). Release artifacts land under `target/release/` as `handy-cli` on Unix-like systems and `handy-cli.exe` on Windows.
+
 ## Requirements
 
 - [Rust](https://www.rust-lang.org/tools/install) (edition 2021 toolchain).
-- For GGML models: **whisper.cpp** — either `whisper-cli` on your `PATH`, the `WHISPER_CPP` executable, or a local build under `tools/whisper-cpp/Release/` (optional; not tracked in git).
+- For GGML models: a **whisper.cpp** build providing `whisper-cli` — install via your OS package manager, build from source, or point **`WHISPER_CPP`** at the binary. Putting a local copy under `tools/whisper-cpp/` also works (e.g. Windows MSVC `Release/`, or a typical CMake `build/` output on macOS/Linux). That directory is optional and not tracked in git.
 
 ## Build
 
@@ -20,9 +24,19 @@ Local speech-to-text aligned with [Handy](https://github.com/cjpais/Handy): shar
 cargo build --release
 ```
 
-Artifact: `target/release/handy-cli` (Windows: `handy-cli.exe`).
+On **macOS** and **Linux** run `./target/release/handy-cli`; on **Windows**, `target\release\handy-cli.exe`.
 
 ## Quick start
+
+**macOS / Linux (bash):**
+
+```bash
+cargo build --release
+./target/release/handy-cli models download small -y
+./target/release/handy-cli transcribe audio.wav -m small -l en
+```
+
+**Windows (PowerShell):**
 
 ```powershell
 cargo build --release
@@ -34,8 +48,8 @@ cargo build --release
 
 | Models | Engine |
 |--------|--------|
-| `small`, `medium`, `turbo`, `large`, `breeze-asr` (GGML `.bin`) | **whisper.cpp** — `whisper-cli` / `WHISPER_CPP` / `tools/whisper-cpp/Release/` |
-| Parakeet, Moonshine, SenseVoice, GigaAM, Canary, Cohere (folder layouts from download) | **transcribe-rs** ONNX — on Windows, DirectML when available |
+| `small`, `medium`, `turbo`, `large`, `breeze-asr` (GGML `.bin`) | **whisper.cpp** — `whisper-cli` on `PATH`, **`WHISPER_CPP`**, or a local `tools/whisper-cpp/...` binary (layout depends on how you built whisper.cpp) |
+| Parakeet, Moonshine, SenseVoice, GigaAM, Canary, Cohere (folder layouts from download) | **transcribe-rs** / **ONNX Runtime** — **Windows:** DirectML-enabled build in this repo’s `Cargo.toml`; **macOS:** CoreML acceleration when available; **Linux** (and elsewhere): default ONNX stack (typically CPU; GPU depends on your ONNX Runtime build) |
 
 `models list` shows a **runtime** column: `whisper-cli` vs `onnx`.
 
