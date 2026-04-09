@@ -1,0 +1,8 @@
+/target
+# Local whisper.cpp install (optional; see README)
+/tools/whisper-cpp/
+**/*.rs.bk
+*.pdb
+.env
+.env.*
+!.env.example

@@ -1,0 +1,31 @@
+[package]
+name = "handy-cli"
+version = "0.1.0"
+edition = "2021"
+description = "Handy-inspired CLI: list/download models, transcribe (whisper.cpp + ONNX via transcribe-rs)"
+license = "MIT"
+
+[[bin]]
+name = "handy-cli"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "cargo"] }
+dialoguer = "0.11"
+directories = "5"
+flate2 = "1"
+hex = "0.4"
+hound = "3.5"
+indicatif = "0.17"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+transcribe-rs = { version = "0.3.11", features = ["onnx"] }
+ureq = { version = "2", features = ["tls"] }
+
+[target.'cfg(windows)'.dependencies]
+transcribe-rs = { version = "0.3.11", features = ["ort-directml"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+transcribe-rs = { version = "0.3.11", features = ["ort-coreml"] }
